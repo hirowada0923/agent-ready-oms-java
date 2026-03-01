@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ダッシュボード - OMS Core</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Outfit:wght@400;600;700&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="font-sans text-slate-900 min-h-screen flex text-sm lg:text-base">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="ml-64 flex-grow p-10 min-h-screen">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-display font-bold text-slate-900 tracking-tight">ダッシュボード</h2>
+                <p class="text-slate-500 mt-1">現在のビジネス状況をリアルタイムで把握できます。</p>
+            </div>
+        </header>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div
+                class="glass-card p-8 rounded-[2rem] relative overflow-hidden group hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-500">
+                <div
+                    class="absolute -top-10 -right-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all">
+                </div>
+                <div class="flex items-center space-x-4 mb-6">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-indigo-600/10 flex items-center justify-center text-indigo-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">総注文数</span>
+                </div>
+                <p class="text-5xl font-display font-bold text-slate-900" th:text="${totalOrders}">0</p>
+            </div>
+            <div
+                class="glass-card p-8 rounded-[2rem] relative overflow-hidden group hover:shadow-2xl hover:shadow-rose-500/10 transition-all duration-500">
+                <div
+                    class="absolute -top-10 -right-10 w-32 h-32 bg-rose-500/10 rounded-full blur-2xl group-hover:bg-rose-500/20 transition-all">
+                </div>
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-600/10 flex items-center justify-center text-rose-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">取扱商品数</span>
+                </div>
+                <p class="text-5xl font-display font-bold text-slate-900" th:text="${totalProducts}">0</p>
+            </div>
+            <div
+                class="glass-card p-8 rounded-[2rem] relative overflow-hidden group hover:shadow-2xl hover:shadow-emerald-500/10 transition-all duration-500">
+                <div
+                    class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all">
+                </div>
+                <div class="flex items-center space-x-4 mb-6">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-emerald-600/10 flex items-center justify-center text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">総売上高</span>
+                </div>
+                <p class="text-4xl font-display font-bold text-slate-900 leading-tight"
+                    th:text="|¥${#numbers.formatInteger(totalSales, 1, 'COMMA')}|">¥0</p>
+            </div>
+        </div>
+
+        <!-- Welcome Section -->
+        <div
+            class="mt-12 glass-card p-12 rounded-[3rem] flex flex-col md:flex-row items-center justify-between border-white/50">
+            <div class="mb-10 md:mb-0 md:mr-10">
+                <h3 class="text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    システムは正常に稼働しています。<br>
+                    <span class="text-indigo-600">在庫引き当て、完了。</span>
+                </h3>
+                <p class="text-slate-500 mt-4 max-w-lg leading-relaxed">
+                    本日の全受注において在庫整合性が保たれています。未対応のタスクを確認して、出荷フローを円滑に進めましょう。</p>
+                <div class="mt-10 flex items-center space-x-6">
+                    <a href="/orders"
+                        class="inline-flex items-center space-x-3 bg-slate-900 text-white px-8 py-4 rounded-2xl font-bold hover:bg-indigo-600 hover:scale-105 transition-all shadow-2xl shadow-slate-900/20">
+                        <span>受注管理を開始</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </a>
+                    <a href="/master/products"
+                        class="text-slate-500 font-bold hover:text-indigo-600 transition-colors">マスタ管理を確認</a>
+                </div>
+            </div>
+        </div>
+
+        <footer
+            class="mt-20 border-t border-slate-200/50 pt-8 text-slate-400 text-[11px] font-medium uppercase tracking-[0.2em]">
+            &copy; 2024 OMS Core - Java Edition. All rights reserved.
+        </footer>
+    </main>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>

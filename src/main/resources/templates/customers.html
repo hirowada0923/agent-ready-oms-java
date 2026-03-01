@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顧客マスタ - OMS Core</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Outfit:wght@400;600;700&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="font-sans text-slate-900 min-h-screen flex text-sm lg:text-base">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="ml-64 flex-grow p-10 min-h-screen">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-display font-bold text-slate-900 tracking-tight">顧客マスタ</h2>
+                <p class="text-slate-500 mt-1">取引先情報の登録と、連絡先データベースの管理を行います。</p>
+            </div>
+        </header>
+
+        <div class="flex flex-col xl:flex-row gap-10">
+            <!-- Left: Customer Registration Form -->
+            <div class="xl:w-80 flex flex-col gap-6">
+                <div class="glass-card p-8 rounded-[2.5rem] border-white/60">
+                    <div class="flex items-center space-x-3 mb-8">
+                        <div
+                            class="w-10 h-10 rounded-2xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                        <h2 class="text-[11px] font-bold uppercase tracking-widest text-slate-400">顧客登録</h2>
+                    </div>
+                    <form action="/master/customers/create" method="post" class="space-y-6">
+                        <div>
+                            <label
+                                class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">顧客名</label>
+                            <input type="text" name="name" required placeholder="山田 太郎..."
+                                class="w-full bg-white/50 border border-slate-200 rounded-2xl p-4 text-slate-700 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none">
+                        </div>
+                        <div>
+                            <label
+                                class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">かな名称</label>
+                            <input type="text" name="name_kana" placeholder="やまだ たろう..."
+                                class="w-full bg-white/50 border border-slate-200 rounded-2xl p-4 text-slate-700 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none">
+                        </div>
+                        <div>
+                            <label
+                                class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">住所</label>
+                            <input type="text" name="address" required placeholder="東京都渋谷区..."
+                                class="w-full bg-white/50 border border-slate-200 rounded-2xl p-4 text-slate-700 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none">
+                        </div>
+                        <div>
+                            <label
+                                class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">連絡先
+                                / メール</label>
+                            <input type="text" name="contact" placeholder="090-0000-0000 / example@..."
+                                class="w-full bg-white/50 border border-slate-200 rounded-2xl p-4 text-slate-700 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none">
+                        </div>
+                        <div class="pt-4">
+                            <button type="submit"
+                                class="w-full bg-slate-900 text-white py-5 rounded-[1.5rem] font-bold hover:bg-emerald-600 hover:scale-[1.02] transition-all shadow-2xl shadow-slate-900/10 active:scale-95">顧客情報を保存</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right: Customer Database -->
+            <div class="flex-grow">
+                <div class="glass-card rounded-[2.5rem] border-white/60 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-white/30">
+                                    <th
+                                        class="px-8 py-6 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                                        顧客名</th>
+                                    <th
+                                        class="px-8 py-6 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                                        かな名称</th>
+                                    <th
+                                        class="px-8 py-6 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                                        住所</th>
+                                    <th
+                                        class="px-8 py-6 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                                        連絡先</th>
+                                    <th
+                                        class="px-8 py-6 text-[11px] font-bold text-slate-400 uppercase tracking-widest text-right">
+                                        操作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100/50">
+                                <tr th:each="customer : ${customers}" class="group hover:bg-white/20 transition-all">
+                                    <td class="px-8 py-6">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="w-10 h-10 rounded-xl glossy-gradient border border-white/40 flex items-center justify-center text-slate-400 font-display font-bold text-xs uppercase"
+                                                th:text="${#strings.substring(customer.name, 0, 2)}">--</div>
+                                            <span class="font-display font-bold text-slate-800"
+                                                th:text="${customer.name}">顧客名</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-8 py-6"><span class="text-sm text-slate-600"
+                                            th:text="${customer.nameKana != null} ? ${customer.nameKana} : '-'">-</span>
+                                    </td>
+                                    <td class="px-8 py-6"><span class="text-sm text-slate-500 italic"
+                                            th:text="${customer.address}">住所</span></td>
+                                    <td class="px-8 py-6"><span class="text-xs font-bold text-indigo-500 font-mono"
+                                            th:text="${customer.contact}">連絡先</span></td>
+                                    <td class="px-8 py-6 text-right">
+                                        <form method="post"
+                                            th:action="@{/master/customers/{id}/delete(id=${customer.id})}"
+                                            style="display:inline;">
+                                            <button type="submit"
+                                                class="text-red-400 hover:text-red-600 transition-colors font-bold text-sm"
+                                                onclick="return confirm('この顧客を削除してもよろしいですか？');">削除</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div th:if="${#lists.isEmpty(customers)}"
+                        class="p-20 text-center border-t border-slate-100/50 italic text-slate-400 font-display font-medium">
+                        顧客データが見つかりません。</div>
+                </div>
+            </div>
+        </div>
+
+        <footer
+            class="mt-20 border-t border-slate-200/50 pt-8 text-slate-400 text-[11px] font-medium uppercase tracking-[0.2em]">
+            &copy; 2024 OMS Core - Java Edition. All rights reserved.
+        </footer>
+    </main>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>

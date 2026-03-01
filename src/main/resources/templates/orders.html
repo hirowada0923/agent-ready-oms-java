@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>受注管理 - OMS Core</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Outfit:wght@400;600;700&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="font-sans text-slate-900 min-h-screen flex text-sm lg:text-base">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="ml-64 flex-grow p-10 min-h-screen">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-display font-bold text-slate-900 tracking-tight">受注管理</h2>
+                <p class="text-slate-500 mt-1">新規受注の登録と、既存注文のステータス追跡・更新を行います。</p>
+            </div>
+        </header>
+
+        <div class="flex flex-col xl:flex-row gap-10 h-auto xl:h-[calc(100vh-200px)]">
+            <!-- Left: Order Creation Form -->
+            <div class="xl:w-80 2xl:w-96 flex flex-col gap-6 h-full">
+                <div class="glass-card p-8 rounded-[2.5rem] flex flex-col h-full border-white/60">
+                    <div class="flex items-center space-x-3 mb-8">
+                        <div
+                            class="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4" />
+                            </svg>
+                        </div>
+                        <h2 class="text-[11px] font-bold uppercase tracking-widest text-slate-400">受注登録</h2>
+                    </div>
+                    <form action="/orders/create" method="post" class="flex flex-col flex-grow">
+                        <div class="space-y-6 flex-grow overflow-y-auto pr-2 custom-scrollbar">
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">顧客選択</label>
+                                <select name="customer_id"
+                                    class="w-full bg-white/50 border border-slate-200 rounded-2xl p-4 text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all outline-none appearance-none cursor-pointer"
+                                    required>
+                                    <option value="" disabled selected>顧客を選択してください</option>
+                                    <option th:each="customer : ${customers}" th:value="${customer.id}"
+                                        th:text="${customer.name}">顧客名</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-3 px-1">商品選択</label>
+                                <div class="space-y-3">
+                                    <div th:each="product : ${products}"
+                                        class="glass-card bg-white/30 p-4 rounded-2xl border border-white/40 group hover:border-indigo-500/30 transition-all">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <div>
+                                                <p class="font-bold text-slate-800 text-sm leading-tight"
+                                                    th:text="${product.name}">商品名</p>
+                                                <p class="text-[10px] font-bold text-indigo-500 mt-1"
+                                                    th:text="|¥${#numbers.formatInteger(product.price, 1, 'COMMA')}|">¥0
+                                                </p>
+                                            </div>
+                                            <div class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-bold"
+                                                th:text="'在庫数: ' + ${product.stockQuantity}">在庫数: 0</div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="hidden" name="product_ids" th:value="${product.id}">
+                                            <input type="number" name="quantities" value="0" min="0"
+                                                th:max="${product.stockQuantity}"
+                                                class="w-full bg-white/80 border border-slate-100 rounded-xl text-xs py-2 px-3 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-bold text-slate-700"
+                                                placeholder="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-8 mt-auto">
+                            <button type="submit"
+                                class="w-full bg-slate-900 text-white py-5 rounded-[1.5rem] font-bold hover:bg-indigo-600 hover:scale-[1.02] transition-all shadow-2xl shadow-slate-900/10 active:scale-95">注文を確定する</button>
+                            <p class="text-[9px] text-center text-slate-400 mt-4 font-medium uppercase tracking-widest">
+                                確定前に在庫数を確認してください</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right: Order History & Filter -->
+            <div class="flex-grow flex flex-col gap-6 h-full">
+                <div class="glass-card p-3 rounded-3xl flex items-center justify-between border-white/50">
+                    <div class="flex items-center p-1 bg-slate-100/50 rounded-2xl space-x-1">
+                        <th:block th:each="s : ${statusList}">
+                            <a th:href="@{/orders(status=${s})}" th:text="${s}"
+                                th:class="${#strings.equals(currentStatus, s)} ? 'px-5 py-2.5 rounded-xl text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm border border-slate-200/50' : 'px-5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-slate-600'">ステータス</a>
+                        </th:block>
+                    </div>
+                    <div class="pr-4 text-[11px] font-bold text-slate-300 uppercase tracking-widest"
+                        th:text="|該当件数: ${orders.size()}|">該当件数: 0</div>
+                </div>
+
+                <div class="flex-grow overflow-y-auto custom-scrollbar pr-4 -mr-4">
+                    <div class="grid grid-cols-1 gap-4">
+                        <div th:each="order : ${orders}"
+                            class="glass-card p-6 rounded-[2rem] border-white/50 flex flex-col md:flex-row md:items-center justify-between group hover:shadow-xl hover:shadow-indigo-500/5 transition-all duration-300">
+                            <div class="flex items-center space-x-6">
+                                <div class="w-14 h-14 rounded-2xl glossy-gradient border border-white/40 flex items-center justify-center text-slate-400 font-display font-bold text-xs"
+                                    th:text="'#' + ${order.id}">#0</div>
+                                <div>
+                                    <div class="flex items-center space-x-3 mb-1">
+                                        <h4 class="font-display font-bold text-slate-900 text-lg"
+                                            th:text="${order.customer.name}">顧客名</h4>
+                                        <span class="text-[10px] font-mono text-slate-400"
+                                            th:text="${order.orderNumber}">ORD-XXXXXXXX</span>
+                                    </div>
+                                    <div
+                                        class="flex items-center space-x-4 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                                        <span
+                                            th:text="${order.createdAt != null} ? ${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')} : ''"></span>
+                                        <span class="text-indigo-500"
+                                            th:text="|¥${#numbers.formatInteger(order.totalAmount, 1, 'COMMA')}|">¥0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-6 md:mt-0 flex flex-col md:flex-row items-center gap-6">
+                                <span th:text="${order.status}"
+                                    class="px-5 py-2 rounded-full text-[10px] font-bold tracking-[0.1em] uppercase shadow-sm border border-white/60"
+                                    th:classappend="${order.status eq '未対応'} ? 'bg-amber-500/10 text-amber-600' : (${order.status eq '完了'} ? 'bg-emerald-500/10 text-emerald-600' : 'bg-slate-500/10 text-slate-500')">ステータス</span>
+                                <form th:action="@{/orders/{id}/status(id=${order.id})}" method="post" class="relative">
+                                    <select name="status" onchange="this.form.submit()"
+                                        class="bg-white/50 border border-slate-100 rounded-xl text-[10px] font-bold px-4 py-3 pr-8 outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all appearance-none text-slate-500 cursor-pointer">
+                                        <option value="" disabled selected>ステータス更新</option>
+                                        <option value="未対応">未対応</option>
+                                        <option value="準備中">準備中</option>
+                                        <option value="出荷済">出荷済</option>
+                                        <option value="完了">完了</option>
+                                        <option value="キャンセル">キャンセル</option>
+                                    </select>
+                                </form>
+                            </div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(orders)}"
+                            class="glass-card p-20 rounded-[3rem] text-center border-white/50 border-dashed border-2">
+                            <p class="text-slate-400 font-display font-medium text-lg italic">受注データが見つかりません。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer
+            class="mt-20 border-t border-slate-200/50 pt-8 text-slate-400 text-[11px] font-medium uppercase tracking-[0.2em]">
+            &copy; 2024 OMS Core - Java Edition. All rights reserved.
+        </footer>
+    </main>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
